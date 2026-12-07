@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soda Screener — Live Crypto Dashboard on CoinMarketCap Data</title>
+<meta name="description" content="Soda Screener: a fast, free crypto dashboard and screener powered by live CoinMarketCap data. Top 100 coins, gainers, losers, and market stats — no signup.">
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='10' y='4' width='12' height='24' rx='5' fill='%23ff7a1a'/%3E%3Crect x='12' y='8' width='8' height='3' rx='1.5' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="10" y="4" width="12" height="24" rx="5" fill="#ff7a1a"/><rect x="12" y="8" width="8" height="3" rx="1.5" fill="#fff"/><circle cx="15" cy="18" r="1.6" fill="#fff" opacity=".85"/><circle cx="18" cy="22" r="1.2" fill="#fff" opacity=".7"/></svg>
+    <div>
+      <h1>Soda Screener</h1>
+      <p class="tagline">Live crypto dashboard &amp; screener — powered by CoinMarketCap</p>
+    </div>
+  </div>
+  <div class="livebox">
+    <span id="liveBadge" class="badge live">● LIVE · CMC Keyless API</span>
+    <span id="updatedAt" class="updated">Loading…</span>
+    <button id="refreshBtn" class="btn" type="button">↻ Refresh</button>
+  </div>
+</header>
+
+<section id="globalStats" class="stats" aria-label="Global market stats">
+  <div class="stat"><span class="label">Total Market Cap</span><strong id="statMcap">—</strong></div>
+  <div class="stat"><span class="label">24h Volume</span><strong id="statVol">—</strong></div>
+  <div class="stat"><span class="label">BTC Dominance</span><strong id="statBtcDom">—</strong></div>
+  <div class="stat"><span class="label">ETH Dominance</span><strong id="statEthDom">—</strong></div>
+  <div class="stat"><span class="label">Active Cryptos</span><strong id="statActive">—</strong></div>
+</section>
+
+<section class="controls" aria-label="Screener controls">
+  <input id="searchInput" type="search" placeholder="Search coin name or symbol… (e.g. sol)" aria-label="Search coins">
+  <select id="moveFilter" aria-label="Filter by 24h move">
+    <option value="all">All moves</option>
+    <option value="gainers">Gainers &gt; +5% (24h)</option>
+    <option value="losers">Losers &lt; −5% (24h)</option>
+    <option value="hot">Hot: volume &gt; $1B</option>
+  </select>
+  <select id="mcapFilter" aria-label="Filter by market cap">
+    <option value="0">Any market cap</option>
+    <option value="1000000000">Market cap ≥ $1B</option>
+    <option value="10000000000">Market cap ≥ $10B</option>
+    <option value="100000000000">Market cap ≥ $100B</option>
+  </select>
+  <select id="sortSelect" aria-label="Sort coins">
+    <option value="rank">Sort: Rank</option>
+    <option value="price-desc">Sort: Price ↓</option>
+    <option value="change-desc">Sort: 24h change ↓</option>
+    <option value="change-asc">Sort: 24h change ↑</option>
+    <option value="volume-desc">Sort: 24h volume ↓</option>
+    <option value="mcap-desc">Sort: Market cap ↓</option>
+  </select>
+  <select id="limitSelect" aria-label="Rows shown">
+    <option value="25">Top 25</option>
+    <option value="50">Top 50</option>
+    <option value="100" selected>Top 100</option>
+  </select>
+</section>
+
+<p id="statusLine" class="status" role="status">Fetching live data from CoinMarketCap…</p>
+
+<main class="tablewrap">
+  <table id="coinTable">
+    <thead>
+      <tr>
+        <th class="num">#</th>
+        <th>Coin</th>
+        <th class="num">Price (USD)</th>
+        <th class="num">1h</th>
+        <th class="num">24h</th>
+        <th class="num">7d</th>
+        <th class="num">Market Cap</th>
+        <th class="num">24h Volume</th>
+      </tr>
+    </thead>
+    <tbody id="coinBody"></tbody>
+  </table>
+</main>
+
+<section id="detail" class="detail hidden" aria-label="Coin detail">
+  <button id="detailClose" class="btn small" type="button">✕ Close</button>
+  <h2 id="detailTitle">—</h2>
+  <div class="detail-grid">
+    <div><span class="label">Price</span><strong id="detailPrice">—</strong></div>
+    <div><span class="label">Market Cap</span><strong id="detailMcap">—</strong></div>
+    <div><span class="label">24h Volume</span><strong id="detailVol">—</strong></div>
+    <div><span class="label">Circulating Supply</span><strong id="detailSupply">—</strong></div>
+    <div><span class="label">Rank</span><strong id="detailRank">—</strong></div>
+    <div><span class="label">Last updated</span><strong id="detailUpdated">—</strong></div>
+  </div>
+  <h3>Price change by period</h3>
+  <div id="periodBars" class="bars"></div>
+</section>
+
+<footer>
+  <p>Data: <a href="https://coinmarketcap.com/api/" target="_blank" rel="noopener">CoinMarketCap Keyless Public API</a> — live, no key required. Endpoints used: <code>GET /v1/cryptocurrency/listings/latest</code> and <code>GET /v1/global-metrics/quotes/latest</code>.</p>
+  <p>Built for the Build with CMC: API Hackathon (Round 2), track: Dashboards. Not financial advice — data is for information only.</p>
+  <p class="credit">Soda Screener — an original project. Soda logo is an original drawing, no CoinMarketCap assets used.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
